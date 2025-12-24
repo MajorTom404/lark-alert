@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Lark Alert Admin</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; }
+    input, button { padding: 6px 8px; margin: 4px 0; }
+    table { border-collapse: collapse; margin-top: 12px; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #f5f5f5; text-align: left; }
+    .card { border: 1px solid #ddd; padding: 16px; margin-bottom: 16px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Lark Alert Admin</h2>
+
+  <div class="card">
+    <div>
+      <label>Bearer Token: </label>
+      <input id="token" type="password" placeholder="admin token"/>
+      <button onclick="saveToken()">保存</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Webhooks</h3>
+    <div>
+      <input id="wh-name" placeholder="webhook_name (例如 project-a)" />
+      <input id="wh-url" placeholder="Webhook URL 或机器人 ID" style="width: 340px;" />
+      <button onclick="createOrUpdate()">新增/更新</button>
+    </div>
+    <table id="webhook-table">
+      <thead><tr><th>名称</th><th>URL</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>统计</h3>
+    <button onclick="loadStats()">刷新统计</button>
+    <button onclick="clearStats()">清空统计</button>
+    <table id="stats-table">
+      <thead><tr><th>Key</th><th>Count</th><th>Webhook</th><th>Source</th><th>Title</th><th>LastSeen</th><th>操作</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const tokenKey = 'lark_alert_admin_token';
+    function getToken() { return localStorage.getItem(tokenKey) || ''; }
+    function saveToken() {
+      const t = document.getElementById('token').value;
+      localStorage.setItem(tokenKey, t);
+      alert('已保存 token');
+    }
+    document.getElementById('token').value = getToken();
+
+    function authHeaders() {
+      const t = getToken();
+      return t ? { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+    }
+
+    async function loadWebhooks() {
+      const res = await fetch('/admin/webhooks', { headers: authHeaders() });
+      if (!res.ok) { alert('加载失败'); return; }
+      const data = await res.json();
+      const tbody = document.querySelector('#webhook-table tbody');
+      tbody.innerHTML = '';
+      Object.entries(data || {}).forEach(([name, cfg]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${name}</td><td>${cfg.url}</td>
+          <td><button onclick="delWebhook('${name}')">删除</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function createOrUpdate() {
+      const name = document.getElementById('wh-name').value.trim();
+      const url = document.getElementById('wh-url').value.trim();
+      if (!name || !url) { alert('name 和 url 不能为空'); return; }
+      const method = 'POST';
+      const res = await fetch(`/admin/webhooks?name=${encodeURIComponent(name)}`, {
+        method,
+        headers: authHeaders(),
+        body: JSON.stringify({ url })
+      });
+      if (!res.ok) { alert('保存失败'); return; }
+      await loadWebhooks();
+    }
+
+    async function delWebhook(name) {
+      const res = await fetch(`/admin/webhooks/${encodeURIComponent(name)}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+      if (!res.ok) { alert('删除失败'); return; }
+      await loadWebhooks();
+    }
+
+    async function loadStats() {
+      const res = await fetch('/admin/stats', { headers: authHeaders() });
+      if (!res.ok) { alert('加载统计失败'); return; }
+      const data = await res.json();
+      const tbody = document.querySelector('#stats-table tbody');
+      tbody.innerHTML = '';
+      (data || []).forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${item.key}</td><td>${item.count}</td><td>${item.webhookName||''}</td>
+          <td>${item.source||''}</td><td>${item.title||''}</td><td>${item.lastSeen}</td>
+          <td><button onclick="delStat('${item.key}')">删除</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function delStat(key) {
+      const res = await fetch(`/admin/stats/delete?key=${encodeURIComponent(key)}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+      if (!res.ok) { alert('删除失败'); return; }
+      await loadStats();
+    }
+
+    async function clearStats() {
+      const res = await fetch('/admin/stats/clear', {
+        method: 'POST',
+        headers: authHeaders()
+      });
+      if (!res.ok) { alert('清空失败'); return; }
+      await loadStats();
+    }
+
+    loadWebhooks();
+    loadStats();
+  </script>
+</body>
+</html>
+

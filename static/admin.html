@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lark Alert Admin</title>
+    <style>
+        :root {
+            --primary-color: #007aff;
+            --bg-color: #f5f5f7;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --text-color: #1d1d1f;
+            --secondary-text: #86868b;
+            --border-color: #d2d2d7;
+            --danger-color: #ff3b30;
+            --success-color: #34c759;
+            --warning-color: #ff9500;
+            --radius-l: 18px;
+            --radius-m: 12px;
+            --radius-s: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            --glass: saturate(180%) blur(20px);
+        }
+
+        body {
+            font-family: var(--font-stack);
+            margin: 0;
+            padding: 40px 20px;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 0%, #eef2f5 0%, #f5f5f7 100%);
+            color: var(--text-color);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--secondary-text);
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass);
+            -webkit-backdrop-filter: var(--glass);
+            border-radius: var(--radius-l);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 980px;
+            /* Pill shape */
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-family: var(--font-stack);
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            opacity: 0.95;
+            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.danger {
+            background-color: var(--danger-color);
+        }
+
+        button.danger:hover {
+            box-shadow: 0 2px 8px rgba(255, 59, 48, 0.3);
+        }
+
+        button.sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        button.secondary {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--text-color);
+            border: none;
+        }
+
+        button.secondary:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+            box-shadow: none;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-m);
+            font-size: 16px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.6);
+            transition: all 0.2s;
+            outline: none;
+            font-family: var(--font-stack);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-m);
+            font-size: 14px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.6);
+            transition: all 0.2s;
+            outline: none;
+            font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            background: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+        }
+
+        input:focus,
+        select:focus {
+            background: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* List Items */
+        .webhook-list {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            gap: 16px;
+        }
+
+        .webhook-item {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: var(--radius-m);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            transition: all 0.2s;
+        }
+
+        .webhook-item:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            border-color: transparent;
+        }
+
+        .webhook-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .webhook-url {
+            font-size: 13px;
+            color: var(--secondary-text);
+            font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: rgba(118, 118, 128, 0.12);
+            padding: 2px;
+            border-radius: 9px;
+            margin-bottom: 30px;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 6px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-color);
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: #fff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Summary Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            border-radius: var(--radius-m);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 4px 0;
+            font-feature-settings: "tnum";
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            border-radius: var(--radius-m);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e5e5ea;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .progress-segment {
+            height: 100%;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .progress-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        /* Stats Table */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            color: var(--text-color);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stat-source {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-source.grafana {
+            background-color: rgba(255, 149, 0, 0.15);
+            color: #c47200;
+        }
+
+        .stat-source.prometheus {
+            background-color: rgba(255, 45, 85, 0.15);
+            color: #d62447;
+        }
+
+        .text-dim {
+            color: var(--secondary-text);
+        }
+
+        .text-mono {
+            font-family: 'SF Mono', SFMono-Regular, monospace;
+            font-size: 12px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.9);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        /* Login */
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 50%, #fff 0%, #f0f2f5 100%);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 320px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border: 1px solid #fff;
+            text-align: center;
+        }
+
+        .app-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #007aff, #00c6ff);
+            border-radius: 16px;
+            margin: 0 auto 24px;
+            box-shadow: 0 8px 16px rgba(0, 122, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #fff;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: var(--secondary-text);
+            padding: 6px 12px;
+            font-size: 13px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .logout-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-color);
+        }
+
+        .tag {
+            padding: 2px 6px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="app-icon">⚡️</div>
+            <h2 style="margin-bottom: 8px;">欢迎使用</h2>
+            <p style="color: var(--secondary-text); margin: 0 0 30px; font-size: 14px;">请登录以管理告警服务</p>
+            <div class="form-group">
+                <input type="password" id="token-input" placeholder="输入访问令牌 (Token)" onkeypress="handleEnter(event)">
+            </div>
+            <button onclick="login()" style="width: 100%; padding: 12px; margin-top: 10px;">立即登录</button>
+        </div>
+    </div>
+
+    <div id="main-screen" class="container" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0 30px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="app-icon"
+                    style="width:32px; height:32px; font-size:18px; border-radius:8px; margin:0; box-shadow:none;">⚡️
+                </div>
+                <h1 style="margin:0; font-size:20px;">飞书告警中心</h1>
+            </div>
+            <div style="display:flex; gap: 20px; align-items: center;">
+                <div class="tabs" style="margin:0;">
+                    <div class="tab active" onclick="switchTab('webhooks')">机器人配置</div>
+                    <div class="tab" onclick="switchTab('stats')">统计分析</div>
+                    <div class="tab" onclick="switchTab('silences')">静默规则</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">安全退出</button>
+            </div>
+        </div>
+
+        <!-- Webhooks Tab -->
+        <div id="tab-webhooks" class="tab-content active">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2>Webhook 管理</h2>
+                    <button onclick="showWebhookModal()">+ 新增机器人</button>
+                </div>
+                <div id="webhook-list" class="webhook-list">
+                    <!-- items will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Tab -->
+        <div id="tab-stats" class="tab-content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2>数据概览</h2>
+                    <button class="secondary" style="color: var(--danger-color); font-size:12px;"
+                        onclick="clearStats()">清空历史统计</button>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">总告警次数</div>
+                        <div class="stat-value" id="val-total">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">活跃 Webhook</div>
+                        <div class="stat-value" id="val-sources">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">最近告警时间</div>
+                        <div class="stat-value" id="val-last" style="font-size: 20px; line-height:38px;">-</div>
+                    </div>
+                </div>
+
+                <!-- Distribution Bar -->
+                <h3 style="margin-left:5px;">告警源分布</h3>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="bar-grafana" class="progress-segment" style="width: 0%; background-color: #ff9500;">
+                        </div>
+                        <div id="bar-prometheus" class="progress-segment" style="width: 0%; background-color: #ff2d55;">
+                        </div>
+                        <div id="bar-other" class="progress-segment" style="width: 0%; background-color: #8e8e93;">
+                        </div>
+                    </div>
+                    <div class="progress-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #ff9500;"></div>Grafana <span id="pct-grafana"
+                                style="margin-left:4px; opacity:0.6">0%</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #ff2d55;"></div>Prometheus <span
+                                id="pct-prometheus" style="margin-left:4px; opacity:0.6">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-left:5px;">活动日志</h3>
+                <div style="overflow-x: auto;">
+                    <table id="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Webhook 名称</th>
+                                <th>告警源</th>
+                                <th>告警标题</th>
+                                <th>累计次数</th>
+                                <th>最近出现</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Silences Tab -->
+        <div id="tab-silences" class="tab-content">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2>活动静默规则</h2>
+                    <button onclick="showSilenceModal()">+ 新增静默</button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="silences-table">
+                        <thead>
+                            <tr>
+                                <th>生效范围</th>
+                                <th>有效期</th>
+                                <th>开始时间</th>
+                                <th>截止时间</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="silences-body">
+                            <!-- silences -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Webhook Modal -->
+    <div id="webhook-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title" style="margin-bottom: 24px;">配置机器人</h2>
+            <div class="form-group">
+                <label>标识名称</label>
+                <input type="text" id="modal-name" placeholder="例如: ops-team">
+            </div>
+            <div class="form-group">
+                <label>Webhook 地址</label>
+                <input type="text" id="modal-url" placeholder="https://open.larksuite.com/...">
+            </div>
+            <div class="form-group">
+                <label>卡片模板 (Markdown + Go Template)</label>
+                <textarea id="modal-template"
+                    placeholder="示例: ⚡ **{{.Severity}}**: {{.Title}}\n{{.Message}}"></textarea>
+                <p style="font-size: 11px; color: var(--secondary-text); margin-top: 6px;">
+                    可用字段: .Title, .Status, .Severity, .Message, .Source, .StartsAt。标签: {{index .Labels "key"}}。
+                </p>
+            </div>
+            <div class="modal-actions">
+                <button class="secondary" onclick="closeModal()">取消</button>
+                <button onclick="saveWebhook()">保存更改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Silence Modal -->
+    <div id="silence-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 24px;">新增静默规则</h2>
+            <div class="form-group">
+                <label>Webhook 名称 (可选)</label>
+                <input type="text" id="silence-webhook" placeholder="应用于特定机器人">
+            </div>
+            <div class="form-group">
+                <label>告警指纹 (Fingerprint, 可选)</label>
+                <input type="text" id="silence-fingerprint" placeholder="应用于特定告警实例">
+            </div>
+            <div class="form-group">
+                <label>静默时长</label>
+                <select id="silence-duration">
+                    <option value="15m">15 分钟</option>
+                    <option value="30m">30 分钟</option>
+                    <option value="1h">1 小时</option>
+                    <option value="4h">4 小时</option>
+                    <option value="24h">24 小时</option>
+                    <option value="48h">48 小时</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>备注说明</label>
+                <input type="text" id="silence-comment" placeholder="输入静默原因">
+            </div>
+            <div class="modal-actions">
+                <button class="secondary" onclick="closeModal()">取消</button>
+                <button onclick="saveSilence()">创建静默</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('admin_token');
+        const API_BASE = '/api/admin/webhooks';
+        const STATS_API = '/admin/stats';
+        const SILENCE_API = '/api/admin/silences';
+        let statsInterval = null;
+        let webhooksData = {}; // 用于存储机器人数据，避免 onclick 中嵌入复杂字符串
+
+        if (token) {
+            showMain();
+            loadWebhooks();
+        } else {
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+
+        function login() {
+            token = document.getElementById('token-input').value;
+            if (token) {
+                localStorage.setItem('admin_token', token);
+                showMain();
+                loadWebhooks();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('admin_token');
+            token = null;
+            document.getElementById('main-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('token-input').value = '';
+        }
+
+        function handleEnter(e) {
+            if (e.keyCode === 13) login();
+        }
+
+        function showMain() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-screen').style.display = 'block';
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const tabEl = document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`);
+            const contentEl = document.getElementById(`tab-${tabName}`);
+
+            if (tabEl) tabEl.classList.add('active');
+            if (contentEl) contentEl.classList.add('active');
+
+            if (tabName === 'stats') {
+                loadStats();
+                if (!statsInterval) {
+                    statsInterval = setInterval(loadStats, 5000);
+                }
+            } else {
+                if (statsInterval) {
+                    clearInterval(statsInterval);
+                    statsInterval = null;
+                }
+                if (tabName === 'silences') {
+                    loadSilences();
+                }
+            }
+        }
+
+        async function fetchAPI(url, options = {}) {
+            options.headers = options.headers || {};
+            options.headers['Authorization'] = 'Bearer ' + token;
+
+            const resp = await fetch(url, options);
+            if (resp.status === 401) {
+                logout();
+                return null;
+            }
+            if (!resp.ok) {
+                console.error('API Error:', await resp.text());
+                return null;
+            }
+            return resp.json();
+        }
+
+        async function loadWebhooks() {
+            const data = await fetchAPI(API_BASE);
+            if (!data) return;
+
+            webhooksData = data; // 保存到全局，供编辑时使用
+            const list = document.getElementById('webhook-list');
+            list.innerHTML = '';
+
+            const items = Object.entries(data).map(([name, conf]) => ({ name, ...conf }));
+            items.sort((a, b) => a.name.localeCompare(b.name));
+
+            if (items.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:var(--secondary-text); padding: 40px;">No webhooks configured</div>';
+                return;
+            }
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'webhook-item';
+                div.innerHTML = `
+                <div class="webhook-info">
+                    <div class="webhook-name">${item.name}</div>
+                    <div class="webhook-url">${item.url}</div>
+                </div>
+                <div class="actions" style="display:flex; flex-direction: column; gap: 8px; align-items: flex-end;">
+                    <div style="display:flex; gap: 8px;">
+                        <button class="secondary sm" onclick="editWebhook('${item.name}')">编辑</button>
+                        <button class="secondary sm" style="color:var(--danger-color)" onclick="deleteWebhook('${item.name}')">删除</button>
+                    </div>
+                    ${item.template ? '<span class="tag" style="background:rgba(52, 199, 89, 0.1); color:var(--success-color)">已配置自定义模板</span>' : ''}
+                </div>
+            `;
+                list.appendChild(div);
+            });
+        }
+
+        async function loadStats() {
+            const data = await fetchAPI(STATS_API);
+            if (!data) return;
+
+            // --- Calculate Summary ---
+            let totalAlerts = 0;
+            let grafanaCount = 0;
+            let prometheusCount = 0;
+            let latestTime = 0;
+            let uniqueSources = new Set();
+
+            data.forEach(item => {
+                totalAlerts += item.count;
+                uniqueSources.add(item.webhookName);
+                if (item.source === 'grafana') grafanaCount += item.count;
+                if (item.source === 'prometheus') prometheusCount += item.count;
+
+                const t = new Date(item.lastSeen).getTime();
+                if (t > latestTime) latestTime = t;
+            });
+
+            // Update Cards
+            document.getElementById('val-total').innerText = totalAlerts;
+            document.getElementById('val-sources').innerText = uniqueSources.size;
+            document.getElementById('val-last').innerText = latestTime > 0 ? timeAgo(latestTime) : '-';
+
+            // Update Bar Chart
+            const total = totalAlerts > 0 ? totalAlerts : 1;
+            const pctG = Math.round((grafanaCount / total) * 100);
+            const pctP = Math.round((prometheusCount / total) * 100);
+
+            document.getElementById('bar-grafana').style.width = pctG + '%';
+            document.getElementById('bar-prometheus').style.width = pctP + '%';
+            document.getElementById('pct-grafana').innerText = pctG + '%';
+            document.getElementById('pct-prometheus').innerText = pctP + '%';
+
+            // Update Table
+            const tbody = document.getElementById('stats-body');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--secondary-text); padding:40px;">暂无统计数据</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                // Assuming item.key is the fingerprint-like ID used for silencing
+                const key = item.key;
+                tr.innerHTML = `
+                <td><strong>${item.webhookName || '-'}</strong></td>
+                <td><span class="stat-source ${item.source}">${item.source}</span></td>
+                <td><span style="font-weight:500">${item.title}</span></td>
+                <td style="font-feature-settings: 'tnum'; font-weight:600">${item.count}</td>
+                <td class="text-dim" style="font-size:13px;" title="${new Date(item.lastSeen).toLocaleString()}">${timeAgo(new Date(item.lastSeen))}</td>
+                <td>
+                    <button class="secondary sm" onclick="prefillSilence('${item.webhookName || ''}', '${key || ''}')">设为静默</button>
+                </td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadSilences() {
+            const data = await fetchAPI(SILENCE_API);
+            if (!data) return;
+
+            const tbody = document.getElementById('silences-body');
+            tbody.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--secondary-text); padding:40px;">暂无活动中的静默规则</td></tr>';
+                return;
+            }
+
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                let target = '全局';
+                if (item.webhookName && item.fingerprint) target = `${item.webhookName} / ${item.fingerprint.substring(0, 8)}...`;
+                else if (item.webhookName) target = `机器人: ${item.webhookName}`;
+                else if (item.fingerprint) target = `告警: ${item.fingerprint.substring(0, 8)}...`;
+
+                const start = new Date(item.startAt).toLocaleString();
+                const end = new Date(item.endAt).toLocaleString();
+
+                tr.innerHTML = `
+                <td><span class="tag">${target}</span></td>
+                <td>${item.startAt} - ${item.endAt}</td>
+                <td class="text-dim" style="font-size:12px;">${start}</td>
+                <td class="text-dim" style="font-size:12px;">${end}</td>
+                <td>${item.comment || '-'}</td>
+                <td><button class="secondary sm" style="color:var(--danger-color)" onclick="deleteSilence('${item.id}')">提前失效</button></td>
+            `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function timeAgo(dateParam) {
+            if (!dateParam) return null;
+            const date = typeof dateParam === 'object' ? dateParam : new Date(dateParam);
+            const today = new Date();
+            const seconds = Math.round((today - date) / 1000);
+            const minutes = Math.round(seconds / 60);
+            const hours = Math.round(minutes / 60);
+            const days = Math.round(hours / 24);
+
+            if (seconds < 5) return '刚刚';
+            if (seconds < 60) return `${seconds}秒前`;
+            if (minutes < 60) return `${minutes}分钟前`;
+            if (hours < 24) return `${hours}小时前`;
+            return `${days}天前`;
+        }
+
+        async function clearStats() {
+            if (!confirm('确定要清空所有的历史统计数据吗？')) return;
+            const res = await fetchAPI(STATS_API + '/clear', { method: 'POST' });
+            if (res) loadStats();
+        }
+
+        let isEditing = false;
+
+        function showWebhookModal() {
+            isEditing = false;
+            document.getElementById('modal-title').innerText = '新增 Webhook';
+            document.getElementById('modal-name').value = '';
+            document.getElementById('modal-name').disabled = false;
+            document.getElementById('modal-url').value = '';
+            document.getElementById('modal-template').value = '';
+            document.getElementById('webhook-modal').classList.add('active');
+            document.getElementById('modal-name').focus();
+        }
+
+        function editWebhook(name) {
+            const item = webhooksData[name];
+            if (!item) return;
+
+            isEditing = true;
+            document.getElementById('modal-title').innerText = '编辑 Webhook';
+            document.getElementById('modal-name').value = name;
+            document.getElementById('modal-name').disabled = true;
+            document.getElementById('modal-url').value = item.url;
+            document.getElementById('modal-template').value = item.template || '';
+            document.getElementById('webhook-modal').classList.add('active');
+            document.getElementById('modal-url').focus();
+        }
+
+        function showSilenceModal() {
+            document.getElementById('silence-webhook').value = '';
+            document.getElementById('silence-fingerprint').value = '';
+            document.getElementById('silence-comment').value = '';
+            document.getElementById('silence-modal').classList.add('active');
+        }
+
+        function prefillSilence(webhook, fingerprint) {
+            document.getElementById('silence-webhook').value = webhook;
+            document.getElementById('silence-fingerprint').value = fingerprint;
+            document.getElementById('silence-comment').value = '从仪表盘创建静默';
+            document.getElementById('silence-modal').classList.add('active');
+            // also switch current tab/UI context if needed, but modal is global
+        }
+
+        function closeModal() {
+            document.getElementById('webhook-modal').classList.remove('active');
+            document.getElementById('silence-modal').classList.remove('active');
+        }
+
+        async function saveWebhook() {
+            const name = document.getElementById('modal-name').value;
+            const url = document.getElementById('modal-url').value;
+            const template = document.getElementById('modal-template').value;
+            if (!name || !url) return alert('名称和 URL 为必填项');
+
+            const method = isEditing ? 'PUT' : 'POST';
+            const api = isEditing ? `${API_BASE}/${name}` : `${API_BASE}?name=${name}`;
+
+            const res = await fetchAPI(api, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, template })
+            });
+
+            if (res) {
+                closeModal();
+                loadWebhooks();
+            }
+        }
+
+        async function saveSilence() {
+            const webhook = document.getElementById('silence-webhook').value;
+            const fingerprint = document.getElementById('silence-fingerprint').value;
+            const duration = document.getElementById('silence-duration').value;
+            const comment = document.getElementById('silence-comment').value;
+
+            const res = await fetchAPI(SILENCE_API, {
+                method: 'POST',
+                body: JSON.stringify({
+                    webhookName: webhook,
+                    fingerprint: fingerprint,
+                    duration: duration,
+                    comment: comment
+                })
+            });
+
+            if (res) {
+                closeModal();
+                // If we were in stats tab, maybe user wants to go to silence tab?
+                // Or just stay. Let's switch to silence tab to see it.
+                switchTab('silences');
+            }
+        }
+
+        async function deleteWebhook(name) {
+            if (!confirm(`确定要删除机器人 "${name}" 吗？`)) return;
+            const res = await fetchAPI(`${API_BASE}/${name}`, { method: 'DELETE' });
+            if (res) loadWebhooks();
+        }
+
+        async function deleteSilence(id) {
+            if (!confirm('确定要立即失效该静默规则吗？')) return;
+            const res = await fetchAPI(`${SILENCE_API}/${id}`, { method: 'DELETE' });
+            if (res) loadSilences();
+        }
+
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+
+</html>

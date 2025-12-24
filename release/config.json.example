@@ -1,0 +1,33 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 19527
+  },
+  "admin": {
+    "token": "your-secret-token"
+  },
+  "webhooks": {
+    "default": {
+      "url": "https://open.feishu.cn/open-apis/bot/v2/hook/your-webhook-url-here"
+    },
+    "dev": {
+      "url": "https://open.feishu.cn/open-apis/bot/v2/hook/your-dev-webhook-url-here"
+    },
+    "ops": {
+      "url": "https://open.larksuite.com/open-apis/bot/v2/hook/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    },
+    "critical": {
+      "url": "https://open.feishu.cn/open-apis/bot/v2/hook/your-critical-webhook-url-here"
+    },
+    "project-a": {
+      "url": "https://open.feishu.cn/open-apis/bot/v2/hook/project-a-webhook-url"
+    },
+    "project-b": {
+      "url": "https://open.feishu.cn/open-apis/bot/v2/hook/project-b-webhook-url"
+    }
+  },
+  "admin": {
+    "token": "change-me-admin-token"
+  }
+}
+
